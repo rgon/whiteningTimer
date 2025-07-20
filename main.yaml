@@ -1,0 +1,175 @@
+# ESPHome Configuration for Waveshare ESP32-S3-Touch-LCD-3.5B UV Lamp Timer
+
+esphome:
+  name: uv-lamp-timer
+  friendly_name: UV Lamp Timer
+  project:
+    name: esphome.uv-lamp-timer
+    version: "1.0" # Version updated
+  platformio_options:
+    upload_speed: 921600
+    build_unflags: -Werror=all
+    board_build.flash_mode: dio
+    board_build.f_flash: 80000000L
+    board_build.f_cpu: 240000000L
+
+# ------------------------------------------------------------------------------
+# CORE HARDWARE CONFIGURATION
+# Board-specific settings for the ESP32-S3.
+# ------------------------------------------------------------------------------
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+pca9554:
+  - id: io_expander
+    address: 0x27
+
+time:
+  - platform: pcf85063
+    id: pcf85063_time
+
+psram:
+  mode: octal
+  speed: 80MHz
+  enable_ecc: true
+
+# Standard ESPHome integrations
+logger:
+api:
+ota:
+  platform: esphome
+  password: "YOUR_OTA_PASSWORD" # Change this for security!
+
+# ------------------------------------------------------------------------------
+# WIFI & WEB SERVER
+# This section enables WiFi connectivity and a web server that provides a
+# captive portal for easy WiFi setup if the primary credentials fail.
+# ------------------------------------------------------------------------------
+wifi:
+  # Set your WiFi credentials here.
+  # If left blank, it will start the Access Point for configuration.
+  ssid: "Your_WiFi_SSID"
+  password: "Your_WiFi_Password"
+
+  # Fallback Access Point: If it can't connect to the above network,
+  # it will create an AP named "UV Lamp Timer Setup".
+  ap:
+    ssid: "UV Lamp Timer Setup"
+    password: "uvtimerpassword"
+
+# Captive portal to redirect users to the configuration page
+captive_portal:
+
+# Web server is required for the captive portal and for Home Assistant integration
+web_server:
+  port: 80
+
+# ------------------------------------------------------------------------------
+# PERSISTENT STORAGE
+# We use a global variable to store the timer duration in minutes.
+# 'restore_value: yes' ensures the value persists across reboots.
+# ------------------------------------------------------------------------------
+globals:
+  - id: timer_duration_minutes
+    type: int
+    restore_value: yes
+    initial_value: '5' # Default timer duration: 5 minutes
+
+  # A global variable to hold the current countdown value in seconds
+  - id: timer_seconds_remaining
+    type: int
+    restore_value: no
+    initial_value: '0'
+# ------------------------------------------------------------------------------
+# SPEAKER / BUZZER
+# Configuration for the speaker to play sounds.
+# NOTE: Verify the I2S pinout for your specific board revision.
+# These are common pins for ESP32-S3 with audio DACs.
+# ------------------------------------------------------------------------------
+i2s_audio:
+  id: i2s_bus
+  i2s_bclk_pin: GPIO13
+  i2s_lrclk_pin: GPIO15
+
+speaker:
+  - id: my_speaker
+    platform: i2s_audio
+    i2s_audio_id: i2s_bus
+    i2s_dout_pin: GPIO14
+    channel: mono
+    dac_type: external
+    sample_rate: 48000
+
+# ------------------------------------------------------------------------------
+# DISPLAY & TOUCHSCREEN
+# Hardware configuration for the 3.5" ST7796 display and GT911 touch controller.
+# ------------------------------------------------------------------------------
+# SPI bus for the display
+spi:
+  id: spi_bus
+  type: quad
+  data_pins:
+    - GPIO1
+    - GPIO2
+    - GPIO3
+    - GPIO4
+  clk_pin: GPIO5
+
+# I2C bus for the touchscreen
+i2c:
+  id: i2c_bus
+  scl: GPIO7
+  sda: GPIO8
+  frequency: 50hz
+
+# Display Component
+display:
+  - platform: mipi_spi # Using mipi_spi as per user's last config
+    model: st7796
+    id: my_display
+    spi_id: spi_bus
+    bus_mode: quad
+    cs_pin: GPIO12
+    reset_pin: #EXIO1
+        pca9554: io_expander
+        number: 1
+    #enable_pin:
+    # dc_pin: GPIO3
+    data_rate: 80MHz
+    dimensions:
+        width: 480
+        height: 320
+    # Invert colors if they look wrong
+    # invert_colors: true
+
+
+# Touchscreen Component
+touchscreen:
+  - platform: axs15231
+    id: my_touchscreen
+    i2c_id: i2c_bus
+    #interrupt_pin: #EXIO2
+    #    pca9554: io_expander
+    #    number: 2
+    update_interval: 20ms
+    #transform:
+      #swap_xy: true
+
+# ------------------------------------------------------------------------------
+# LVGL USER INTERFACE
+# This is where the entire UI is defined and managed.
+# ------------------------------------------------------------------------------
+lvgl:
+  widgets:
+    - label:
+        align: CENTER
+        text: 'Hello World!'
+
+# ------------------------------------------------------------------------------
+# TIMER & SCRIPT LOGIC
+# This section contains all the automation scripts that control the timer.
+# ------------------------------------------------------------------------------
+
