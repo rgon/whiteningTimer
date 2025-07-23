@@ -1,71 +1,235 @@
+# Should be better than:
+# https://www.facebook.com/61563902167974/posts/ok-just-landed-taking-bookings-now-for-next-week-oh-and-i-need-to-pick-a-couple-/122126999942463405/?_rdr
+# https://www.bangkokdentalhospital.com/technology.html
+
 # ESPHome Configuration for Waveshare ESP32-S3-Touch-LCD-3.5B UV Lamp Timer
+substitutions:
+  # Config & branding
+  device_name: lvgl-timer
+  friendly_name: BriteSmile Controller
+  splash_text: |-
+    $friendly_name
+    Clínica Dental Guber
+
+  help_url: "https://github.com/rgon/guberBriteSmile25"
+  copyright_text: "\u00A9 Gonzalo Ruiz (rgon.es)"
+  brand_image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/GB_29481-2013_2.01.svg/330px-GB_29481-2013_2.01.svg.png"
+
+  config_ap_password: "uvtimerpassword" # Change this for security!
+
+  # Appearance:
+  main_font_size: 26
+
+  button_width: ${main_font_size*8}
+  button_height: ${main_font_size*2}
+  top_bar_height: ${main_font_size*2}
+
+  # Screen brightness settings
+  SCREEN_TIMEOUT: "30"  # seconds before dimming
+
+  #########################################################
+  # i18n
+  # Translation strings
+  #########################################################
+
+  ############## English translations ##############
+  # i18n_GENERIC_BACK: "Back"
+  # i18n_GENERIC_START: "Start"
+  # i18n_GENERIC_PAUSE: "Pause"
+  # i18n_GENERIC_STOP: "Stop"
+  # i18n_GENERIC_RESUME: "Resume"
+  # i18n_GENERIC_RESTART: "Restart"
+
+  # i18n_TIME_MINUTES: "Minutes"
+  # i18n_TIME_SECONDS: "Seconds"
+
+  # i18n_HEADER_NETWORK_SETTINGS: "Network Settings"
+  # i18n_CONFIG_WIFI_NETWORK: "WiFi Network"
+  # i18n_CONFIG_ENABLE_SETUP_AP: "Enable Setup AP"
+
+  # i18n_HEADER_DISPLAY_SETTINGS: "Display Settings"
+  # i18n_CONFIG_SCREEN_BRIGHTNESS: "Screen Brightness"
+  # i18n_CONFIG_INACTIVE_SCREEN_BRIGHTNESS: "Inactive Brightness"
+  # i18n_HEADER_TIMER_SETTINGS: "Timer Settings"
+  # i18n_CONFIG_DEFAULT_TIME: "Default Time"
+
+  # i18n_HEADER_HELP: "Help & About"
+  # i18n_HELP_QR_CODE_CTA: "Help & details here:"
+
+  # i18n_PROCEDURE_COMPLETED: "Procedure Completed"
+  # i18n_PROCEDURE_CANCELLED: "Procedure Cancelled"
+
+  # i18n_NETWORK_NOT_CONNECTED: "Not Connected"
+
+  ############## Spanish translations ##############
+  i18n_GENERIC_BACK: "Regresar"
+  i18n_GENERIC_START: "Iniciar"
+  i18n_GENERIC_PAUSE: "Pausar"
+  i18n_GENERIC_STOP: "Detener"
+  i18n_GENERIC_RESUME: "Reanudar"
+  i18n_GENERIC_RESTART: "Reiniciar"
+
+  i18n_TIME_MINUTES: "Minutos"
+  i18n_TIME_SECONDS: "Segundos"
+
+  i18n_HEADER_NETWORK_SETTINGS: "Configuración de Red"
+  i18n_CONFIG_WIFI_NETWORK: "Red WiFi"
+  i18n_CONFIG_ENABLE_SETUP_AP: "Activar Zona WiFi de Configuración"
+
+  i18n_HEADER_DISPLAY_SETTINGS: "Configuración de Pantalla"
+  i18n_CONFIG_SCREEN_BRIGHTNESS: "Brillo de Pantalla"
+  i18n_CONFIG_INACTIVE_SCREEN_BRIGHTNESS: "Brillo Inactivo"
+  i18n_HEADER_TIMER_SETTINGS: "Configuración de Temporizador"
+  i18n_CONFIG_DEFAULT_TIME: "Tiempo Predeterminado"
+
+  i18n_HEADER_HELP: "Ayuda y Acerca de"
+  i18n_HELP_QR_CODE_CTA: "Manual y más detalles aquí:"
+
+  i18n_PROCEDURE_COMPLETED: "Procedimiento Finalizado"
+  i18n_PROCEDURE_CANCELLED: "Procedimiento Cancelado"
+
+  i18n_NETWORK_NOT_CONNECTED: "No Conectado"
+
+
+  #########################################################
+  # Icons
+  # These are Material Design Icons used in the UI
+  #########################################################
+
+  ICON_RESTART: "\U000F0709"
+  ICON_PAUSE: "\U000F03E4"
+  ICON_PLAY: "\U000F040A"
+  ICON_STOP: "\U000F04DB"
+  ICON_LEFT_ARROW: "\U000F004D"
+  ICON_SETTINGS: "\U000F0493"
+  ICON_CLOSE: "\U000F0156"
+
+  ICON_SUN: "\U000F06E8"
+  ICON_SLIDERS: "\U000F1543"
+
+  ICON_WIFI: "\U000F05A9"
+  ICON_WIFI_OFF: "\U000F092E"
+  ICON_WIFI_NO_STA: "\U000F092B"
+  ICON_WIFI_STRENGTH_1: "\U000F091F"
+  ICON_WIFI_STRENGTH_2: "\U000F0922"
+  ICON_WIFI_STRENGTH_3: "\U000F0925"
+  ICON_WIFI_STRENGTH_4: "\U000F0928"
+  ICON_AP_ON: "\U000F0003"
+  ICON_CONNECTED: "\U000F0318"  # Connected icon
+
+  # ICON_POWER_OFF: "\U000F011"
+  # ICON_WARNING: "\U000F071"
+  ICON_HELP: "\U000F02D6"
+  ICON_TIME: "\U000F1446"  # Clock icon
+
+  # keep this here for the newline
+  # ON_TOUCH: |-
+  #   # test
+  #   - script.execute: wake_screen_script
+
+packages:
+  - !include templates/common.yaml
+  - !include templates/waveshare_ESP32S3_3.5inchB.yaml
 
 esphome:
-  name: uv-lamp-timer
-  friendly_name: UV Lamp Timer
-  project:
-    name: esphome.uv-lamp-timer
-    version: "1.0" # Version updated
-  platformio_options:
-    upload_speed: 921600
-    build_unflags: -Werror=all
-    board_build.flash_mode: dio
-    board_build.f_flash: 80000000L
-    board_build.f_cpu: 240000000L
+  includes:
+    - utils.hpp
 
-# ------------------------------------------------------------------------------
-# CORE HARDWARE CONFIGURATION
-# Board-specific settings for the ESP32-S3.
-# ------------------------------------------------------------------------------
-esp32:
-  board: esp32-s3-devkitc-1
-  flash_size: 16MB
-  framework:
-    type: esp-idf
+  on_boot:
+    - priority: 400 # Play boot sound & enable backlight
+      then:
+        - script.execute: play_boot_sound
+        # Turn on backlight at normal brightness after boot
+        - script.execute: wake_screen_script
+    
+    # Has to be here so it doesn't get re-enabled
+    - priority: 400 # Set AP status to saved value ap_enabled
+      then:
+        - lambda: set_ap_status(id(ap_enabled));
+    
+    # Set countdown_seconds to default_time_mins on boot
+    - priority: 400
+      then:
+        # Set countdown seconds to default value
+        - lambda: |-
+            id(set_countdown_seconds) = id(default_time_mins) * 60; 
 
-pca9554:
-  - id: io_expander
-    address: 0x27
+        # Update roller with default time @ first boot (when we have the last saved value)
+        - lvgl.roller.update:
+            id: custom_time_roller
+            selected_text: !lambda 'return std::to_string(id(default_time_mins));'
+
+    # If SSID is set, priority <200 won't be executed
 
 time:
-  - platform: pcf85063
-    id: pcf85063_time
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Sofia
+    servers:
+     - 0.pool.ntp.org
+     - 1.pool.ntp.org
+     - 2.pool.ntp.org
 
-psram:
-  mode: octal
-  speed: 80MHz
-  enable_ecc: true
+# ------------------------------------------------------------------------------
+# Connection stotus reporting
+# WiFi & API Status
+# ------------------------------------------------------------------------------
 
-# Standard ESPHome integrations
-logger:
+sensor:
+  - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"
+
+  - platform: copy # Reports the WiFi signal strength in %
+    source_id: wifi_signal_db
+    id: wifi_signal_percent
+    name: "WiFi Signal Percent"
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+    unit_of_measurement: "Signal %"
+    entity_category: "diagnostic"
+    device_class: ""
+    on_value:
+      then:
+        - script.execute: update_wifi_icon_script
+
 api:
-ota:
-  platform: esphome
-  password: "YOUR_OTA_PASSWORD" # Change this for security!
+  on_client_connected:
+    - lvgl.widget.show: api_connection_icon
+  on_client_disconnected:
+    - lvgl.widget.hide: api_connection_icon
 
-# ------------------------------------------------------------------------------
-# WIFI & WEB SERVER
-# This section enables WiFi connectivity and a web server that provides a
-# captive portal for easy WiFi setup if the primary credentials fail.
-# ------------------------------------------------------------------------------
 wifi:
-  # Set your WiFi credentials here.
-  # If left blank, it will start the Access Point for configuration.
-  ssid: "Your_WiFi_SSID"
-  password: "Your_WiFi_Password"
+  on_connect:
+    - script.execute: update_wifi_icon_script
+  on_disconnect:
+    - script.execute: update_wifi_icon_script
 
-  # Fallback Access Point: If it can't connect to the above network,
-  # it will create an AP named "UV Lamp Timer Setup".
-  ap:
-    ssid: "UV Lamp Timer Setup"
-    password: "uvtimerpassword"
+# ------------------------------------------------------------------------------
+# HARDWARE CONFIGURATION
+# Create an output for GPIO48 for the UV lamp
+# ------------------------------------------------------------------------------
 
-# Captive portal to redirect users to the configuration page
-captive_portal:
+output:
+  - platform: gpio
+    pin: GPIO48
+    id: uv_lamp_output
 
-# Web server is required for the captive portal and for Home Assistant integration
-web_server:
-  port: 80
+light:
+  - platform: binary
+    output: uv_lamp_output
+    id: uv_lamp_light
+    name: "UV Lamp"
+    restore_mode: ALWAYS_OFF  # UV Lamp defaults OFF
+    # When it turns on or off, show/hide emission_label
+    on_turn_on:
+      then:
+        - lvgl.widget.show: emission_label
+    on_turn_off:
+      then:
+        - lvgl.widget.hide: emission_label
 
 # ------------------------------------------------------------------------------
 # PERSISTENT STORAGE
@@ -73,103 +237,854 @@ web_server:
 # 'restore_value: yes' ensures the value persists across reboots.
 # ------------------------------------------------------------------------------
 globals:
-  - id: timer_duration_minutes
-    type: int
-    restore_value: yes
-    initial_value: '5' # Default timer duration: 5 minutes
+  # Settings
+  - id: ap_enabled
+    type: bool
+    restore_value: true
+    initial_value: 'false'  # Whether the AP is enabled or not
 
-  # A global variable to hold the current countdown value in seconds
-  - id: timer_seconds_remaining
+  - id: set_pre_countdown_seconds
     type: int
-    restore_value: no
+    restore_value: true
+    initial_value: '3'  # Initial pre-countdown seconds
+
+  - id: default_time_mins
+    type: int
+    restore_value: true
+    initial_value: '10' # set @ boot from saved 
+
+  # State
+  - id: timer_active
+    type: bool
+    initial_value: 'false'
+
+  - id: set_countdown_seconds
+    type: int
+
+  - id: pending_pre_countdown_seconds
+    type: int
     initial_value: '0'
-# ------------------------------------------------------------------------------
-# SPEAKER / BUZZER
-# Configuration for the speaker to play sounds.
-# NOTE: Verify the I2S pinout for your specific board revision.
-# These are common pins for ESP32-S3 with audio DACs.
-# ------------------------------------------------------------------------------
-i2s_audio:
-  id: i2s_bus
-  i2s_bclk_pin: GPIO13
-  i2s_lrclk_pin: GPIO15
 
-speaker:
-  - id: my_speaker
-    platform: i2s_audio
-    i2s_audio_id: i2s_bus
-    i2s_dout_pin: GPIO14
-    channel: mono
-    dac_type: external
-    sample_rate: 48000
+  - id: elapsed_seconds
+    type: int
+    initial_value: '0'
 
-# ------------------------------------------------------------------------------
-# DISPLAY & TOUCHSCREEN
-# Hardware configuration for the 3.5" ST7796 display and GT911 touch controller.
-# ------------------------------------------------------------------------------
-# SPI bus for the display
-spi:
-  id: spi_bus
-  type: quad
-  data_pins:
-    - GPIO1
-    - GPIO2
-    - GPIO3
-    - GPIO4
-  clk_pin: GPIO5
+  - id: show_custom_time_menu
+    type: bool
+    initial_value: 'false'  # Whether to show the custom time menu
 
-# I2C bus for the touchscreen
-i2c:
-  id: i2c_bus
-  scl: GPIO7
-  sda: GPIO8
-  frequency: 50hz
+  # Screen brightness settings
+  - id: screen_brightness
+    type: float
+    restore_value: true
+    initial_value: '1.0'  # Normal brightness (0.0-1.0)
 
-# Display Component
-display:
-  - platform: mipi_spi # Using mipi_spi as per user's last config
-    model: st7796
-    id: my_display
-    spi_id: spi_bus
-    bus_mode: quad
-    cs_pin: GPIO12
-    reset_pin: #EXIO1
-        pca9554: io_expander
-        number: 1
-    #enable_pin:
-    # dc_pin: GPIO3
-    data_rate: 80MHz
-    dimensions:
-        width: 480
-        height: 320
-    # Invert colors if they look wrong
-    # invert_colors: true
+  - id: inactive_screen_brightness
+    type: float
+    restore_value: true
+    initial_value: '0.5'  # Dimmed brightness (0.0-1.0)
 
-
-# Touchscreen Component
-touchscreen:
-  - platform: axs15231
-    id: my_touchscreen
-    i2c_id: i2c_bus
-    #interrupt_pin: #EXIO2
-    #    pca9554: io_expander
-    #    number: 2
-    update_interval: 20ms
-    #transform:
-      #swap_xy: true
+  - id: screen_timeout_counter
+    type: int
+    initial_value: '0'  # Counter for screen timeout
 
 # ------------------------------------------------------------------------------
 # LVGL USER INTERFACE
 # This is where the entire UI is defined and managed.
 # ------------------------------------------------------------------------------
+# Fonts for the UI
+font:
+  - file: "gfonts://Roboto"
+    id: font_small
+    size: 20
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: font_main
+    size: $main_font_size
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  
+  # For countdown
+  - file: "gfonts://Roboto"
+    id: font_xlarge
+    size: 80
+    bpp: 4
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: mdi
+    size: ${main_font_size}
+    bpp: 4
+    glyphs:
+      - $ICON_RESTART
+      - $ICON_PAUSE
+      - $ICON_PLAY
+      - $ICON_STOP
+      - $ICON_LEFT_ARROW
+      - $ICON_SETTINGS
+      - $ICON_CLOSE
+
+      - $ICON_SUN
+      - $ICON_SLIDERS
+
+      - $ICON_WIFI
+      - $ICON_WIFI_OFF
+      - $ICON_WIFI_NO_STA
+      - $ICON_WIFI_STRENGTH_1
+      - $ICON_WIFI_STRENGTH_2
+      - $ICON_WIFI_STRENGTH_3
+      - $ICON_WIFI_STRENGTH_4
+      - $ICON_AP_ON
+
+      - $ICON_CONNECTED
+
+      - $ICON_HELP
+      - $ICON_TIME
+
+# Image for the splash screen
+image:
+  - file: $brand_image
+    id: esphome_logo
+    resize: 150x150
+    type: RGB565
+    transparency: alpha_channel
+
+# Main LVGL UI Configuration
 lvgl:
-  widgets:
-    - label:
-        align: CENTER
-        text: 'Hello World!'
+  displays:
+    - my_display
+  touchscreens:
+    - my_touchscreen
+
+  default_font: font_main  # Set font_main as the default font for all text
+
+  on_boot:
+    - lvgl.page.show: splash_page
+    - delay: 5s
+    - lvgl.page.show: main_page
+
+  top_layer:
+    widgets:
+      - obj:
+          scrollbar_mode: "OFF"
+          scrollable: False
+
+          width: 100%
+          height: ${top_bar_height}
+          align: TOP_MID
+          bg_color: 0xEEEEEE
+
+          widgets:
+            - label:
+                id: time_label
+                align: LEFT_MID
+                x: 5
+                text: !lambda return id(rtc_time).now().strftime("%H:%M");
+
+            - obj:
+                <<: !include objdiv.yaml
+                align: RIGHT_MID
+                x: -5
+                width: SIZE_CONTENT
+                height: SIZE_CONTENT
+
+                layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                pad_all: 5
+
+                widgets:
+                  - label:
+                      id: emission_label
+                      align: RIGHT_MID
+                      hidden: true
+                      text_font: mdi
+                      text: $ICON_SUN
+                      recolor: false
+
+                  - label:
+                      id: api_connection_icon
+                      align: RIGHT_MID
+                      hidden: true
+                      text_font: mdi
+                      text: $ICON_CONNECTED
+
+                  - label:
+                      id: wifi_status_icon
+                      align: RIGHT_MID
+                      text_font: mdi
+                      text: $ICON_WIFI_OFF
+
+                  - button:
+                      id: settings_button
+                      align: RIGHT_MID
+                      width: ${main_font_size*1.5}
+                      height: ${main_font_size*1.5}
+                      on_click:
+                        - if:
+                            condition:
+                              lvgl.page.is_showing: settings_page
+                            then:
+                              - lvgl.page.show: main_page
+                              - script.execute: update_settings_closed_script
+                              # # Set this text
+                              # - lvgl.label.update:
+                              #     id: settings_button_label
+                              #     text: $ICON_SETTINGS
+                            else:
+                              - lvgl.page.show: settings_page
+                              # Set this text
+                              - lvgl.label.update:
+                                  id: settings_button_label
+                                  text: $ICON_CLOSE
+                      widgets:
+                        - label:
+                            id: settings_button_label
+                            align: CENTER
+                            text_font: mdi
+                            text: $ICON_SETTINGS # Settings Cog
+
+  pages:
+    # 1. Splash Screen
+    - id: splash_page
+      pad_top: ${top_bar_height}
+
+      widgets:
+        - label:
+            text: $splash_text
+            align: LEFT_MID
+            y: -20
+            x: 20
+
+        - image:
+            src: esphome_logo
+            align: RIGHT_MID
+            x: -20
+            y: -20
+            width: 150
+            height: SIZE_CONTENT
+
+        - spinner:
+            arc_length: 60deg
+            spin_time: 2000ms
+            align: BOTTOM_MID
+            # x: 100
+            y: -20
+            height: 50
+            width: 50
+            arc_width: 5
+
+    # 2. Main View
+    - id: main_page
+      pad_top: ${top_bar_height}
+      on_load:
+        # Log event
+        - lambda: |-
+            ESP_LOGI("main_page", "Main page loaded");
+        - lvgl.label.update:
+            id: start_button_label
+            text: !lambda return format_min_sec(id(set_countdown_seconds));
+
+      widgets:
+        - obj:
+            <<: !include objdiv.yaml
+            align: CENTER
+            width: 100%
+            height: SIZE_CONTENT
+
+            layout:
+                type: FLEX
+                flex_flow: ROW
+                flex_align_main: CENTER
+                flex_align_cross: CENTER
+            pad_all: 5
+            widgets:
+              - button:
+                  id: start_button
+                  # align: CENTER
+                  width: $button_width
+                  height: $button_height
+                  on_click:
+                    - script.execute: start_timer_script
+                  # <<: !include { file: components/buttonLabel.yaml, vars: { icon: $ICON_SUN, labelText: "Start" } }
+                  widgets:
+                    - label:
+                        text_font: mdi
+                        text: $ICON_SUN
+                        align: LEFT_MID
+                        pad_bottom: 3
+                    - label:
+                        pad_left: 30
+                        align: LEFT_MID
+                        text: $i18n_GENERIC_START
+                    - label:
+                        id: start_button_label
+                        text_font: font_small
+                        pad_left: 30
+                        align: RIGHT_MID
+
+              - button:
+                  id: custom_time_start_button
+                  # align: RIGHT_MID
+                  # x: -5
+                  width: ${button_height}
+                  height: ${button_height}
+                  on_click:
+                    - if:
+                        condition:
+                          - lambda: 'return id(show_custom_time_menu);'
+                        then:
+                          - lvgl.widget.hide: custom_time_roller
+                          - lambda: 'id(show_custom_time_menu) = false;'
+                          - lvgl.label.update:
+                              id: custom_time_start_button_icon
+                              text: $ICON_TIME # Settings Cog
+                        else:
+                          - lvgl.widget.show: custom_time_roller
+                          - lambda: 'id(show_custom_time_menu) = true;'
+                          - lvgl.label.update:
+                              id: custom_time_start_button_icon
+                              text: $ICON_CLOSE # Close icon
+                  widgets:
+                    - label:
+                        id: custom_time_start_button_icon
+                        align: CENTER
+                        text_font: mdi
+                        text: $ICON_TIME # Settings Cog
+
+        - roller:
+            align: CENTER
+            y: ${main_font_size*2 + 10}
+            id: custom_time_roller
+            hidden: !lambda return !id(show_custom_time_menu);
+            <<: !include timeRoller.yaml
+            on_change:
+              - lambda: |-
+                  id(set_countdown_seconds) = std::stoi(text)*60;
+              - lvgl.label.update:
+                  id: start_button_label
+                  text: !lambda return format_min_sec(id(set_countdown_seconds));
+
+    # 3. Countdown View
+    - id: countdown_page
+      pad_top: ${top_bar_height}
+
+      widgets:
+        - label:
+            id: pre_countdown_label
+            align: CENTER
+            y: -35
+            text_font: font_xlarge
+            text: "3"  # Initial countdown value
+            hidden: true
+        
+        - label:
+            id: paused_icon
+            align: CENTER
+            y: -80
+            opa: .5
+            text_font: mdi
+            text: $ICON_PAUSE # Pause icon
+            hidden: true
+        - label:
+            id: timer_label
+            align: CENTER
+            y: -35
+            text_font: font_xlarge
+            hidden: true
+
+        - obj:
+            align: BOTTOM_MID
+            width: 100%
+            height: ${main_font_size*3 +5}
+            scrollable: False
+
+            layout:
+              type: FLEX
+              flex_flow: ROW
+              flex_align_main: SPACE_EVENLY
+              flex_align_cross: CENTER
+            widgets:
+              - button:
+                  id: pause_button
+                  width: $button_width
+                  height: $button_height
+                  on_click:
+                    - script.execute: toggle_pause_timer_script
+
+                  # Because we cannot set a default value for textID / check if it's null in yaml!
+                  # <<: !include { file: components/buttonLabel.yaml, vars: { icon: $ICON_PAUSE, labelText: "Pause", textID: "pause_button_label", iconID: "pause_button_icon" } }
+                  widgets:
+                    - label:
+                        text_font: mdi
+                        text: $ICON_PAUSE
+                        align: LEFT_MID
+                        pad_bottom: 3
+                        id: pause_button_icon
+                    - label:
+                        pad_left: 40
+                        align: LEFT_MID
+                        text: $i18n_GENERIC_PAUSE
+                        id: pause_button_label
+              - button:
+                  id: stop_button
+                  width: $button_width
+                  height: $button_height
+                  on_click:
+                    - script.execute: stop_timer_script
+                  <<: !include { file: components/buttonLabel.yaml, vars: { icon: $ICON_STOP, labelText: $i18n_GENERIC_STOP } }
+
+    # 4. Procedure Completed Screen
+    - id: completed_page
+      pad_top: ${top_bar_height}
+      on_load:
+        - lvgl.label.update:
+            id: completed_label
+            text: !lambda |-
+              return std::string(id(elapsed_seconds) ? "$i18n_PROCEDURE_COMPLETED" : "$i18n_PROCEDURE_CANCELLED");
+        - lvgl.label.update:
+            id: completed_time_label
+            text: !lambda return format_min_sec(id(elapsed_seconds));
+      widgets:
+        - label:
+            align: CENTER
+            y: -40
+            id: completed_label
+        - label:
+            id: completed_time_label
+            align: CENTER
+            y: -20
+            text_font: font_small
+
+        - obj:
+            align: BOTTOM_MID
+            width: 100%
+            scrollable: False
+            height: ${main_font_size*3 +5}
+
+            layout:
+              type: FLEX
+              flex_flow: ROW
+              flex_align_main: SPACE_EVENLY
+              flex_align_cross: CENTER
+            widgets:
+              - button:
+                  width: $button_width
+                  height: $button_height
+                  on_click:
+                    - script.execute: start_timer_script
+                    - lvgl.page.show: countdown_page
+                  <<: !include { file: components/buttonLabel.yaml, vars: { icon: $ICON_RESTART, labelText: $i18n_GENERIC_RESTART } }
+
+              - button:
+                  width: $button_width
+                  height: $button_height
+                  on_click:
+                    - lvgl.page.show: main_page
+                  <<: !include { file: components/buttonLabel.yaml, vars: { icon: $ICON_LEFT_ARROW, labelText: $i18n_GENERIC_BACK } }
+
+    # 5. Settings Page
+    - id: settings_page
+      scrollable: False
+      pad_top: ${top_bar_height}
+      on_load:
+        # ------ Network settings
+        - lvgl.label.update:
+            id: wifi_ssid_label
+            text: !lambda |-
+              return wifi::global_wifi_component->is_connected() ? wifi::global_wifi_component->wifi_ssid() : "$i18n_NETWORK_NOT_CONNECTED";
+        - lvgl.qrcode.update:
+            id: wifi_qrcode
+            hidden: !lambda 'return !id(ap_enabled);'
+            text: !lambda |-
+              return std::string("WIFI:T:WPA;S:" + wifi::global_wifi_component->get_ap().get_ssid() + ";P:" + wifi::global_wifi_component->get_ap().get_password() + ";;");
+        - lvgl.widget.update:
+            id: ap_switch
+            state:
+              checked: !lambda 'return id(ap_enabled);'
+        # ------ Default settings
+        - lvgl.roller.update:
+            id: default_time_mins_roller
+            selected_text: !lambda 'return std::to_string(id(default_time_mins));'
+        - lvgl.label.update:
+            id: default_time_mins_label
+            text: !lambda |-
+              return std::string("$i18n_CONFIG_DEFAULT_TIME: " + std::to_string(id(default_time_mins)) + " $i18n_TIME_MINUTES");
+
+        # ------ Brightness settings
+        - lvgl.slider.update:
+            id: screen_brightness_slider
+            value: !lambda 'return (int)(id(screen_brightness) * 100);'
+        - lvgl.label.update:
+            id: screen_brightness_label
+            text: !lambda 'return std::string("$i18n_CONFIG_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(screen_brightness) * 100)) + "%");'
+        - lvgl.slider.update:
+            id: inactive_brightness_slider
+            value: !lambda 'return (int)(id(inactive_screen_brightness) * 100);'
+        - lvgl.label.update:
+            id: inactive_brightness_label
+            text: !lambda 'return std::string("$i18n_CONFIG_INACTIVE_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(inactive_screen_brightness) * 100)) + "%");'
+
+      widgets:
+        - tabview:
+            id: settings_page_tabview
+            align: BOTTOM_MID
+
+            position: LEFT
+            tab_style:
+              text_font: mdi
+            tabs:
+              - name: $ICON_WIFI
+                id: tabview_tab_1
+                scrollable: False
+                widgets:
+                  - label:
+                      align: TOP_LEFT
+                      text: $i18n_HEADER_NETWORK_SETTINGS
+
+                  - label:
+                      text_font: font_small
+                      align: TOP_LEFT
+                      x: 10
+                      y: 40
+                      text: $i18n_CONFIG_WIFI_NETWORK
+                  - label:
+                      text_font: font_small
+                      id: wifi_ssid_label
+                      align: TOP_LEFT
+                      x: 10
+                      y: 60
+                  - switch:
+                      align: TOP_LEFT
+                      x: 10
+                      y: 90
+                      id: ap_switch
+                      on_change:
+                        - lambda: set_ap_status(x);
+                        - if:
+                            condition: 
+                              lambda: 'return x;'
+                            then:
+                              - lvgl.widget.show: wifi_qrcode
+                              # Set ap_enabled to true
+                              - globals.set:
+                                  id: ap_enabled
+                                  value: 'true'
+                            else:
+                              - lvgl.widget.hide: wifi_qrcode
+                              - globals.set:
+                                  id: ap_enabled
+                                  value: 'false'
+                        - delay: 1000ms
+                        - script.execute: update_wifi_icon_script
+                        - delay: 10s
+                        - script.execute: update_wifi_icon_script
+
+                  - label:
+                      text_font: font_small
+                      align: TOP_LEFT
+                      x: 70
+                      y: 95
+                      text: $i18n_CONFIG_ENABLE_SETUP_AP
+                  - qrcode:
+                      id: wifi_qrcode
+                      align: BOTTOM_RIGHT
+                      y: 10
+                      x: 10
+                      size: 120
+                      text: !lambda |-
+                        return std::string("WIFI:T:WPA;S:" + wifi::global_wifi_component->get_ap().get_ssid() + ";P:" + wifi::global_wifi_component->get_ap().get_password() + ";;");
+
+              # Default time. Use a roller to select time
+              - name: $ICON_SLIDERS
+                scrollable: True
+                pad_top: 15
+                pad_left: 15
+                pad_bottom: 15
+
+                layout:
+                  type: FLEX
+                  flex_flow: COLUMN
+                  flex_align_main: START
+                  flex_align_cross: START
+
+                widgets:
+                  - label:
+                      text: $i18n_HEADER_DISPLAY_SETTINGS
+
+                  - label:
+                      id: screen_brightness_label
+                      text_font: font_small
+                      text: !lambda 'return std::string("$i18n_CONFIG_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(screen_brightness) * 100)) + "%");'
+                  - slider:
+                      id: screen_brightness_slider
+                      width: 200
+                      height: 20
+                      min_value: 10
+                      max_value: 100
+                      value: !lambda 'return (int)(id(screen_brightness) * 100);'
+                      on_value:
+                        - lambda: 'id(screen_brightness) = x / 100.0;'
+                        - script.execute: wake_screen_script
+                        - lvgl.label.update:
+                            id: screen_brightness_label
+                            text: !lambda 'return std::string("$i18n_CONFIG_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(screen_brightness) * 100)) + "%");'
+
+                  - label:
+                      id: inactive_brightness_label
+                      text_font: font_small
+                      text: !lambda 'return std::string("$i18n_CONFIG_INACTIVE_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(inactive_screen_brightness) * 100)) + "%");'
+                  - slider:
+                      id: inactive_brightness_slider
+                      width: 200
+                      height: 20
+                      min_value: 1
+                      max_value: 100
+                      value: !lambda 'return (int)(id(inactive_screen_brightness) * 100);'
+                      on_value:
+                        - lambda: 'id(inactive_screen_brightness) = x / 100.0;'
+                        - lvgl.label.update:
+                            id: inactive_brightness_label
+                            text: !lambda 'return std::string("$i18n_CONFIG_INACTIVE_SCREEN_BRIGHTNESS: " + std::to_string((int)(id(inactive_screen_brightness) * 100)) + "%");'
+
+                  - label:
+                      text: $i18n_HEADER_TIMER_SETTINGS
+
+                  - label:
+                      text_font: font_small
+                      id: default_time_mins_label
+                      text: !lambda |-
+                        return std::string("$i18n_CONFIG_DEFAULT_TIME: " + std::to_string(id(default_time_mins)) + " minutes");
+                  - roller:
+                      id: default_time_mins_roller
+                      <<: !include timeRoller.yaml
+                      on_change:
+                        - lambda: |-
+                            id(default_time_mins) = std::stoi(text);
+                        - lvgl.label.update:
+                            id: default_time_mins_label
+                            text: !lambda |-
+                              return std::string("$i18n_CONFIG_DEFAULT_TIME: " + std::to_string(id(default_time_mins)) + " minutes");
+
+              - name: $ICON_HELP
+                scrollable: True
+                pad_top: 15
+                pad_left: 15
+
+                layout:
+                  type: FLEX
+                  flex_flow: COLUMN
+                  flex_align_main: START
+                  flex_align_cross: START
+                
+                widgets:
+                  - label:
+                      text: $i18n_HEADER_HELP
+                  - label:
+                      text_font: font_small
+                      text: $friendly_name | $copyright_text
+                  - label:
+                      text_font: font_small
+                      text: $i18n_HELP_QR_CODE_CTA
+                  - qrcode:
+                      id: help_qrcode
+                      # align: BOTTOM_RIGHT
+                      # y: 10
+                      # x: 10
+                      size: 120
+                      text: $help_url
+
 
 # ------------------------------------------------------------------------------
 # TIMER & SCRIPT LOGIC
 # This section contains all the automation scripts that control the timer.
+#
+# WARNING: ONLY FETCH id(timer_active) from here! All logic shall be contained
 # ------------------------------------------------------------------------------
+script:
+  - id: play_boot_sound
+    then:
+      # - switch.turn_on: speaker_switch
+      # - delay: 300ms
+      # Corrected the media_player action call
+      - media_player.speaker.play_on_device_media_file:
+          # id: chime_player
+          media_file: chime_wav
+          announcement: true
 
+  - id: start_timer_script
+    then:
+      - lvgl.widget.hide: timer_label
+      - lvgl.widget.hide: paused_icon
+      - lambda: |-
+          id(pending_pre_countdown_seconds) = id(set_pre_countdown_seconds); // reset elapsed pre-countdown
+          id(elapsed_seconds) = 0; // reset elapsed timer
+          id(timer_active) = true;
+      - lvgl.label.update:
+          id: pause_button_label
+          text: $i18n_GENERIC_PAUSE
+      - lvgl.label.update: 
+          id: pre_countdown_label
+          hidden: false
+          text: !lambda return std::to_string(id(pending_pre_countdown_seconds));
+      - lvgl.page.show: countdown_page
+
+  - id: toggle_pause_timer_script
+    then:
+      - lambda: id(timer_active) = !id(timer_active);
+      - if:
+          condition:
+            lambda: 'return id(timer_active);'
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(elapsed_seconds) > 0;'
+                then:
+                  - light.turn_on: uv_lamp_light
+            - lvgl.label.update:
+                id: pause_button_label
+                text: $i18n_GENERIC_PAUSE
+            - lvgl.label.update:
+                id: pause_button_icon
+                text: $ICON_PAUSE
+            - lvgl.label.update:
+                id: paused_icon
+                hidden: true
+          else:
+            - light.turn_off: uv_lamp_light
+            - lvgl.label.update:
+                id: pause_button_label
+                text: $i18n_GENERIC_RESUME
+            - lvgl.label.update:
+                id: paused_icon
+                hidden: false
+            - lvgl.label.update:
+                id: pause_button_icon
+                text: $ICON_PLAY
+
+  - id: stop_timer_script
+    then:
+      - lambda: id(timer_active) = false;
+      - light.turn_off: uv_lamp_light
+      - lvgl.page.show: completed_page
+
+  - id: update_time_script
+    then:
+      - lvgl.label.update:
+          id: time_label
+          text: !lambda return id(rtc_time).now().strftime("%H:%M");
+
+  - id: update_wifi_icon_script
+    then:
+      - lvgl.label.update:
+          id: wifi_status_icon
+          # text_color: !lambda 'return wifi::global_wifi_component->is_connected() ? lv_color_hex(0x00FF00) : lv_color_hex(0xFF0000);'
+          text: !lambda |-
+            float signal_percent = id(wifi_signal_percent).state;
+            switch (get_ap_status()) {
+                case AP_Status::DISCONNECTED:
+                    return "$ICON_WIFI_NO_STA";
+                case AP_Status::WIFI_DISABLED:
+                    return "$ICON_WIFI_OFF";
+                case AP_Status::AP_ENABLED:
+                    return "$ICON_AP_ON";
+                case AP_Status::CONNECTED:
+                    if (signal_percent >= 85) {
+                        return "$ICON_WIFI_STRENGTH_4";
+                    } else if (signal_percent >= 60) {
+                        return "$ICON_WIFI_STRENGTH_3";
+                    } else if (signal_percent >= 30) {
+                        return "$ICON_WIFI_STRENGTH_2";
+                    } else if (signal_percent > 20) {
+                        return "$ICON_WIFI_STRENGTH_1";
+                    } else {
+                        return "$ICON_WIFI_NO_STA";
+                    }
+                default:
+                    return "$ICON_WIFI_NO_STA";
+            }
+      - lvgl.label.update:
+          id: wifi_ssid_label
+          text: !lambda |-
+            return wifi::global_wifi_component->is_connected() ? wifi::global_wifi_component-> wifi_ssid() : "$i18n_NETWORK_NOT_CONNECTED";
+
+  - id: update_settings_closed_script
+    then:
+      - lvgl.label.update:
+          id: settings_button_label
+          text: $ICON_SETTINGS
+
+      - if:
+          condition:
+            lambda: 'return id(timer_active);'
+          then:
+            - lvgl.page.show: countdown_page
+          else:
+            - lvgl.page.show: main_page
+
+  # Brightness control scripts
+  - id: wake_screen_script
+    then:
+      - light.turn_on:
+          id: backlight
+          brightness: !lambda 'return id(screen_brightness);'
+      - lambda: |-
+          id(screen_timeout_counter) = 0;
+
+  - id: dim_screen_script
+    then:
+      - light.turn_on:
+          id: backlight
+          brightness: !lambda 'return id(inactive_screen_brightness);'
+
+# Timer to update the countdown every second
+interval:
+  - interval: 60s
+    then:
+      - script.execute: update_time_script
+  - interval: 1s
+    then:
+      # Screen brightness timeout handling
+      - lambda: 'id(screen_timeout_counter)++;'
+      - if:
+          condition:
+            lambda: 'return id(screen_timeout_counter) >= ${SCREEN_TIMEOUT};'
+          then:
+            - script.execute: dim_screen_script
+      
+      # Timer countdown logic
+      - if:
+          condition:
+            lambda: 'return id(timer_active);'
+          then:
+            - if:
+                condition:
+                  lambda: 'return id(pending_pre_countdown_seconds) > 0;'
+                then:
+                  - lambda: id(pending_pre_countdown_seconds)--;
+                  - lvgl.label.update:
+                      id: pre_countdown_label
+                      text: !lambda |-
+                        return std::to_string(id(pending_pre_countdown_seconds));
+                  - light.turn_off: uv_lamp_light
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return id(elapsed_seconds) < id(set_countdown_seconds);'
+                      then:
+                        - lvgl.widget.hide: pre_countdown_label
+                        - lvgl.widget.show: timer_label
+                        - lambda: id(elapsed_seconds)++;
+                        - lvgl.label.update:
+                            id: timer_label
+                            text: !lambda return format_min_sec(id(set_countdown_seconds) - id(elapsed_seconds));
+                        # Turn on the UV lamp when the timer starts
+                        - light.turn_on: uv_lamp_light
+                      else:
+                        - script.execute: stop_timer_script
+                        - lvgl.page.show: completed_page
+                        - script.execute: update_settings_closed_script
+                        # Turn off the UV lamp when the timer completes
+                        - light.turn_off: uv_lamp_light
+                        - script.execute: wake_screen_script

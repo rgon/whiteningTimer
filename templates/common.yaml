@@ -1,0 +1,42 @@
+esphome:
+  name: "${device_name}"
+  friendly_name: "${friendly_name}"
+
+logger:
+#   level: INFO
+
+api:
+    # Do not reboot if no client connects to the API
+    reboot_timeout: 0s
+
+ota:
+  platform: esphome
+  password: "YOUR_OTA_PASSWORD" # Change this for security!
+
+web_server:
+  port: 80
+
+# ------------------------------------------------------------------------------
+# WIFI & WEB SERVER
+# This section enables WiFi connectivity and a web server that provides a
+# captive portal for easy WiFi setup if the primary credentials fail.
+# ------------------------------------------------------------------------------
+wifi:
+  # Set your WiFi credentials here.
+  # If left blank, it will start the Access Point for configuration.
+  #ssid: "Your_WiFi_SSID"
+  #password: "Your_WiFi_Password"
+  networks:
+    - ssid: dummy_ssid
+      password: dummy_password
+
+  # Fallback Access Point: If it can't connect to the above network,
+  # it will create an AP named "UV Lamp Timer Setup".
+  ap:
+    ssid: ${friendly_name} Setup
+    password: ${config_ap_password}
+    ap_timeout: 0s # Disable AP -> set on global options
+    #   password: !secret config_ap_password
+
+# Captive portal to redirect users to the configuration page
+captive_portal:

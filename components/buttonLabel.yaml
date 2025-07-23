@@ -1,0 +1,15 @@
+widgets:
+    - label:
+        text_font: mdi
+        text: ${icon}
+        align: LEFT_MID
+        pad_bottom: 3
+        # id: ${iconID:=null}
+    - label:
+        # text_font: main
+        pad_left: 30
+        align: LEFT_MID
+        text: ${labelText}
+        # https://jinja.palletsprojects.com/en/stable/templates/#jinja-filters.default
+        # ID null redefined! 
+        # id: ${ textID|d('null', true) }

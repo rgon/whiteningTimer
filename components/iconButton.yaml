@@ -1,0 +1,7 @@
+width: $size
+height: $size
+widgets:
+  - label:
+      align: CENTER
+      text_font: fontawesome
+      text: $icon

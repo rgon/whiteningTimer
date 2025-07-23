@@ -1,0 +1,208 @@
+
+# ------------------------------------------------------------------------------
+# CORE HARDWARE CONFIGURATION
+# Board-specific settings for the ESP32-S3.
+# ------------------------------------------------------------------------------
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: "y"
+      CONFIG_SPIRAM_RODATA: "y"
+
+    advanced:
+      # Enable experimental features for 120MHz octal PSRAM
+      enable_idf_experimental_features: true
+
+# Optimized PCA9554 I/O expander - minimize bus interference
+# pca9554:
+#   - id: io_expander
+#     address: 0x21 # or 0x21 if R34 is connected
+#     i2c_id: i2c_bus
+#     update_interval: 100ms  # Slower updates to reduce bus traffic
+
+time:
+  - platform: pcf85063
+    id: rtc_time
+    i2c_id: i2c_bus
+    update_interval: 60s  # Only update once per minute to reduce I2C traffic
+
+psram:
+  mode: octal
+  speed: 120MHz #120mhz requires enable_idf_experimental_features
+  enable_ecc: true
+
+# ------------------------------------------------------------------------------
+# SPEAKER / BUZZER
+# Configuration for the speaker to play sounds.
+# NOTE: Verify the I2S pinout for your specific board revision.
+# These are common pins for ESP32-S3 with audio DACs.
+# ------------------------------------------------------------------------------
+i2s_audio:
+  id: i2s_bus
+  i2s_bclk_pin: GPIO13
+  i2s_lrclk_pin: GPIO15
+  # i2s_mclk_pin: GPIO20 #U0RXD
+
+audio_dac:
+  - platform: es8311
+    id: es8311_dac
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    i2c_id: i2c_bus
+    # address: 0x18
+    # use_mclk: false
+
+speaker:
+  - id: my_speaker
+    platform: i2s_audio
+    audio_dac: es8311_dac
+    i2s_audio_id: i2s_bus
+    i2s_dout_pin: GPIO14
+    channel: left
+    dac_type: external
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+  - platform: resampler
+    sample_rate: 16000
+    id: media_spk_resampling_input
+    output_speaker: my_speaker
+
+media_player:
+  - platform: speaker
+    name: "Speaker Media Player"
+    id: chime_player
+    announcement_pipeline:
+        speaker: media_spk_resampling_input
+        num_channels: 1
+    files:
+        - id: chime_wav
+          file: "chime.wav"
+
+
+# ------------------------------------------------------------------------------
+# DISPLAY & TOUCHSCREEN
+# Hardware configuration for the 3.5" ST7796 display and GT911 touch controller.
+# ------------------------------------------------------------------------------
+output:
+  # PWM Output for Display Backlight
+  - platform: ledc
+    pin: GPIO6
+    id: backlight_pwm
+    frequency: 1000Hz
+    inverted: false
+
+  # GPIO Output for Speaker Amplifier Enable (no PWM)
+  # exio7
+  # - platform: gpio
+  #   pin:
+  #       pca9554: io_expander
+  #       number: 7
+  #       mode:
+  #           output: true
+  #       inverted: false
+  #   id: speaker_amp_enable
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    id: backlight
+    name: "Display Backlight"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF  # Backlight defaults OFF
+
+# switch:
+#   - platform: output
+#     name: "Speaker Amplifier Enable"
+#     output: speaker_amp_enable
+#     id: speaker_switch
+#     restore_mode: RESTORE_DEFAULT_ON
+
+binary_sensor:
+  - platform: gpio
+    pin: GPIO0
+    name: "Boot0 Button"
+    on_press:
+      then:
+        - script.execute: play_boot_sound
+
+# SPI bus for the display
+spi:
+  id: spi_bus
+  type: quad
+  data_pins:
+    - GPIO1
+    - GPIO2
+    - GPIO3
+    - GPIO4
+  clk_pin: GPIO5
+
+# I2C bus for the touchscreen
+i2c:
+  - id: i2c_bus
+    scl: GPIO7
+    sda: GPIO8
+    frequency: 1MHz  # Should really be 400kHz for stability, but 1MHz works
+
+  # - id: i2c_touch
+  #   scl: GPIO17
+  #   sda: GPIO18
+  #   frequency: 1MHz  # Should really be 400kHz for stability, but 1MHz works
+
+# Display Component
+display:
+  - platform: qspi_dbi # Using mipi_spi as per user's last config
+    model: AXS15231 #st7796
+    id: my_display
+    spi_id: spi_bus
+    # backlight_pin: backlight_pwm
+    #bus_mode: quad
+    #spi_mode: quad
+    cs_pin: GPIO12
+    # reset_pin: #EXIO1
+    #     pca9554: io_expander
+    #     number: 1
+    # Technically the spreadsheet of the AXS15231 specifies up to 16MHz
+    data_rate: 40MHz
+    dimensions:
+        height: 480
+        width: 320
+    rotation: 90
+    update_interval: never
+    auto_clear_enabled: false
+
+# Touchscreen Component
+touchscreen:
+  - platform: axs15231
+    id: my_touchscreen
+    i2c_id: i2c_bus
+    # update_interval: 10ms  # Fast polling for responsive touch
+    transform:
+        swap_xy: true
+        mirror_y: true
+    calibration:
+        x_min: 0.0
+        x_max: 480.0
+        y_min: 0.0
+        y_max: 320.0
+
+    # Global touch handler for screen wake
+    on_release: # see: https://esphome.io/cookbook/lvgl.html#turn-off-screen-when-idle
+      script.execute: wake_screen_script
+      # then:
+      #   ${"\n" + ON_TOUCH | indent(width=2, first=True)}
+
+    # on_touch:
+    #   - lambda: |-
+    #         ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",
+    #             touch.x,
+    #             touch.y,
+    #             touch.x_raw,
+    #             touch.y_raw
+    #             );
