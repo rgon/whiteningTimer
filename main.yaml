@@ -6,7 +6,7 @@
 substitutions:
   # Config & branding
   device_name: lvgl-timer
-  friendly_name: BriteSmile Controller
+  friendly_name: BlueLight Controller
   splash_text: |-
     $friendly_name
     Clínica Dental Guber
@@ -457,13 +457,13 @@ lvgl:
             y: -20
             x: 20
 
-        - image:
-            src: esphome_logo
-            align: RIGHT_MID
-            x: -20
-            y: -20
-            width: 150
-            height: SIZE_CONTENT
+        # - image:
+        #     src: esphome_logo
+        #     align: RIGHT_MID
+        #     x: -20
+        #     y: -20
+        #     width: 150
+        #     height: SIZE_CONTENT
 
         - spinner:
             arc_length: 60deg
