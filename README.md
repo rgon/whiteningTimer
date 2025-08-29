@@ -1,20 +1,24 @@
 # GuberBriteSmile25
-A study on UX: how a medical device timer could be implemented. Embedded HMI & Low BOM cost.
+> A study on UX: how an IoT medical device timer could be implemented. Embedded HMI & Low BOM cost.
 
-image
+A timer for a teeth-whitening blue light medical device. Attempts to provide a more intuitive UI than what the original manufacturer's offers. 
 
-----
+UI built with LVGL and ESPHome for easy network connectivity. Built on a Waveshare ESP32-
 
-A timer for a teeth-whitening blue light medical device. Attempts to provide a more intuitive UI than what the original manufacturer's office. 
-
-Uses the Waveshare ESP32-S3-Touch-LCD-3.5B module as the brains. https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-3.5B
+Uses the [Waveshare ESP32-S3-Touch-LCD-3.5B](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-3.5B) module as the brains.
 The ESP32-s3 jc3248w535 display would be an alternative (same AXS15231 display controller).
 
-#### Board issues
-+ This board exposes the TP_INT on the expander's IO2 pin. That's useless, since the expander is polled
-+ This board has the PA_CTRL, LCD_RST on the IO expander. ESPHome constantly polls the expander, slowing down the i2c bus, and making the touchscreen incredibly unresponsive, especially since the interrupt is connected to this expander!
+![](docs/home.jpg)
+![](docs/home_editTime.jpg)
+![](docs/progress.jpg)
+![](docs/end.jpg)
 
-TODO:
+![](docs/configWifi.jpg)
+![](docs/configTimer.jpg)
+
+------
+
+# TODO:
 + [ ] board configuration esphome file
   + [x] psram, board, etc
   + [x] lcd
@@ -70,15 +74,20 @@ TODO:
 
 + [-] minute/minutes parsing
 
-HEADER:
-+ [x] display: flex
-+ [x] up to minimal usability!
++ [x] header
+  + [x] display: flex
+  + [x] up to minimal usability!
 
-+ [x] display total time in success page
-+ [x] keep timer status when switching screens
+  + [x] display total time in success page
+  + [x] keep timer status when switching screens
 
-+ [x] fix pause icon wrong
-+ [x] opacity on pause icon
-+ [x] fix pause -> stop leaves pause icon hanging
-+ [x] more padding on header buttons. Probably set a flex obj?
-+ [x] pause on pre-countdown, then press resume: the light flashes unexpectedly
+  + [x] fix pause icon wrong
+  + [x] opacity on pause icon
+  + [x] fix pause -> stop leaves pause icon hanging
+  + [x] more padding on header buttons. Probably set a flex obj?
+  + [x] pause on pre-countdown, then press resume: the light flashes unexpectedly
+
+
+#### Board issues with Waveshare ESP32-S3-Touch-LCD-3.5B
++ This board exposes the TP_INT on the expander's IO2 pin. That's useless, since the expander is polled
++ This board has the PA_CTRL, LCD_RST on the IO expander. ESPHome constantly polls the expander, slowing down the i2c bus, and making the touchscreen incredibly unresponsive, especially since the interrupt is connected to this expander!
